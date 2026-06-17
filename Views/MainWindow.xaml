@@ -1,0 +1,129 @@
+<Window x:Class="ChatClient.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:helpers="clr-namespace:ChatClient.Helpers"
+        Title="📡 TCP Чат Клиент" 
+        Height="650" Width="900"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <helpers:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        
+        <DataTemplate x:Key="UserItemTemplate">
+            <Border BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="10,8">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="10" Height="10" Fill="#4CAF50" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding}" FontSize="14" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+    
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- Левая панель -->
+        <Border Grid.Column="0" Background="White" BorderBrush="#D0D0D0" BorderThickness="1" CornerRadius="8" Margin="0,0,8,0">
+            <StackPanel>
+                <Border Background="#2C3E50" CornerRadius="8,8,0,0" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="👥 Пользователи" FontWeight="Bold" Foreground="White" FontSize="14"/>
+                        <TextBlock Text="{Binding ConnectionStatus}" FontSize="11" Foreground="{Binding ConnectionColor}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+                
+                <ListBox ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
+                         ItemTemplate="{StaticResource UserItemTemplate}" BorderThickness="0"
+                         Height="400" Background="#FAFAFA"/>
+                
+                <Border Height="1" Background="#E0E0E0" Margin="10"/>
+                
+                <StackPanel Margin="10">
+                    <TextBlock Text="Ваш ID:" FontSize="11" Foreground="Gray"/>
+                    <TextBlock Text="{Binding ClientId}" FontSize="11" FontFamily="Consolas" TextWrapping="Wrap"/>
+                </StackPanel>
+                
+                <Button Content="🔌 Отключиться" Command="{Binding DisconnectCommand}"
+                        Margin="10,5,10,15" Height="35" Background="#E74C3C" Foreground="White" BorderThickness="0"/>
+            </StackPanel>
+        </Border>
+        
+        <!-- Правая панель -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Сообщения -->
+            <Border Grid.Row="0" BorderBrush="#D0D0D0" BorderThickness="1" CornerRadius="8" Background="White">
+                <ScrollViewer>
+                    <ListBox ItemsSource="{Binding Messages}" BorderThickness="0" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="{Binding Margin}" Padding="8,6" CornerRadius="6" 
+                                        Background="{Binding BackgroundColor}"
+                                        HorizontalAlignment="{Binding HorizontalAlignment}" MaxWidth="500">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding SenderDisplay}" FontWeight="Bold" FontSize="11" Foreground="#555"/>
+                                        <TextBlock Text="{Binding Content}" FontSize="13" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Timestamp, StringFormat=HH:mm:ss}" FontSize="9" Foreground="Gray" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+            </Border>
+            
+            <!-- Прогресс -->
+            <ProgressBar Grid.Row="1" Value="{Binding FileProgress}" Height="6" Margin="5,8"
+                         Visibility="{Binding IsTransferring, Converter={StaticResource BoolToVisibility}}"
+                         Foreground="#4CAF50" Background="#E0E0E0"/>
+            
+            <!-- Ввод -->
+            <Border Grid.Row="2" BorderBrush="#D0D0D0" BorderThickness="1" CornerRadius="8" Background="White" Margin="0,5,0,0">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    
+                    <Grid Grid.Row="0" Margin="0,0,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Кому:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}"
+                                  IsEditable="True" Height="28" FontSize="12"/>
+                    </Grid>
+                    
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBox Grid.Column="0" x:Name="ChatInput" 
+                                 Text="{Binding NewMessage, UpdateSourceTrigger=PropertyChanged}"
+                                 MinHeight="60" TextWrapping="Wrap" AcceptsReturn="True" 
+                                 VerticalScrollBarVisibility="Auto"
+                                 KeyDown="ChatInput_KeyDown"/>
+                        
+                        <Button Grid.Column="1" Content="📎" Command="{Binding SendFileCommand}"
+                                Width="45" Height="40" Margin="5,0,0,0" FontSize="18" ToolTip="Отправить файл"/>
+                        
+                        <Button Grid.Column="2" Content="📤 Отправить" Command="{Binding SendCommand}"
+                                Width="90" Height="40" Margin="5,0,0,0" Background="#2C3E50" Foreground="White" BorderThickness="0"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
